@@ -1,39 +1,43 @@
-# Contributing to PEFT
+# Contributing to PeftKit
 
-I appreciate your interest in contributing to `PEFT`!. I aim to come up with a better name for this soon enough. This document highlights the guidelines for contributing to the project. 
+Thank you for your interest in contributing to PeftKit! This document describes how to set up the project and
+submit changes.
 
-## Getting Started
+## Getting started
 
-Before making a contribution, please ensure you have read and understood the following:
-- **README.md**: This file outlines instructions for getting started with the model. Ensure you get the model running on your local system: run `pytest`, then `peftkit-train` on a small labelled dataset (see README.md for the folder layout). 
+1. Read the [README](../README.md) and get PeftKit running locally.
+2. Install the development tools: `pip install -e ".[dev]"`, then `pre-commit install`.
+3. Make sure the test suite passes: `pytest`.
+4. Try `peftkit train` on a small labelled dataset. [TF Flowers](https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz)
+   works out of the box. Training needs at least 2 class folders; see the README for the layout.
 
-**NOTE**: `sample_data/test` holds unlabelled images (a single folder), so it can be used with `peftkit-predict` but not for training, which needs at least 2 class folders.
+PeftKit is not tied to a particular kind of image. If you run into problems with your dataset, please open an
+issue describing it.
 
-- The model isn't suited to a specific type of images, but if you do encounter any problems with your dataset, open a clearly stated issue. 
-- If you are using multiple image dataset, and find the it  works better on a specific type of dataset, write a new file named 'datasets.md' within this directory and describe the nature of datasets used and the performance comparision appropriately.  
+If you have compared PeftKit across several datasets, you are welcome to add a `docs/datasets.md` that describes
+the datasets used and the results on each.
 
-## How To Contribute
+## Submitting changes
 
-1. Create a new branch. Ensure a descriptive branch name that is in line with what your trying to accomplish.
-2. Commit your changes. Follow a simple and a concise description. 
-3. Push your committed changes to your forked repositry.
-4. Publish a PR by providing a clean title and a precise description of your changes.
+1. Fork the repository and create a branch with a descriptive name (for example `fix-exif-rotation`).
+2. Make your changes, and add or update tests where it makes sense.
+3. Check that `pytest`, `ruff check .` and `ruff format --check .` all pass. CI runs the same checks.
+4. Commit with clear, concise messages, then push the branch to your fork.
+5. Open a pull request with a clear title and a short description of what changed and why.
 
-Reporting bugs, suggestions, enhancements, and new features or improve documentation is appreciated.  
+Bug reports, suggestions, new features and documentation improvements are all appreciated.
 
-## Reporting Bugs
+## Reporting bugs
 
-- **Reporting Bugs**: If you encounter any bugs, please open an issue. Be sure to provide a clear and concise description of the bug. Include relavant screenshots if necessary.
+Open an issue with a clear description of the bug, the steps to reproduce it, and what you expected to happen.
+Include your OS, Python version and the full error output, plus screenshots where they help.
 
-## Features
+## Proposing features
 
-- **Adding new features**: if you have relavant improvements - explain the feature, provide use cases and disccuss the potential implementation of the proposed features to the exsisting structure. Please follow good practices whilst doing so.
+Open an issue that explains the feature, gives a use case, and outlines how it could fit into the existing
+structure. Discussing larger changes before writing code saves everyone time.
 
-## Issues
+## Code of conduct
 
-If you encounter any issues, open an issue in the repository with a detailed description of the problem. 
-
-## Code of Conduct
-This repository is aimed at creating an inclusive environment for all contributors to come. Please be respectful with a collaborative mindset toward each contributor.
-
-Thank you for contributing. Happy coding!!
+This project aims to be welcoming to every contributor. Please be respectful and collaborative in all
+interactions.

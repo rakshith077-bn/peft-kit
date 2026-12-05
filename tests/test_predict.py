@@ -3,8 +3,8 @@ import torch
 from PIL import Image
 
 from peftkit.predict import Predictor, collect_images
-from peftkit.utilities import transformations
-from tests.conftest import CLASSES, make_tiny_vit
+from peftkit.transforms import eval_transform
+from tests.helpers import CLASSES, make_tiny_vit
 
 
 @pytest.fixture
@@ -34,7 +34,7 @@ def test_matches_model_argmax(predictor, saved_model, tiny_dataset):
     file = next(tiny_dataset.rglob("*.jpg"))
     _, model = saved_model
     with torch.no_grad():
-        logits = model(pixel_values=transformations(Image.open(file).convert("RGB")).unsqueeze(0)).logits
+        logits = model(pixel_values=eval_transform(Image.open(file).convert("RGB")).unsqueeze(0)).logits
     assert predictor.predict([str(file)])[0][0]["label"] == CLASSES[logits.argmax().item()]
 
 

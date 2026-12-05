@@ -5,38 +5,67 @@ import pytest
 import torch
 from typer.testing import CliRunner
 
-import peftkit.feature_extraction as feature_extraction
+import peftkit
+import peftkit.extract as extract
 import peftkit.finetune as finetune
 import peftkit.predict as predict
-from tests.conftest import CLASSES, write_images
+from peftkit.cli import app
+from tests.helpers import CLASSES, write_images
 
 runner = CliRunner()
 
 
 @pytest.fixture(autouse=True)
 def force_cpu(monkeypatch):
-    for module in (finetune, predict, feature_extraction):
+    for module in (finetune, predict, extract):
         monkeypatch.setattr(module, "get_device", lambda: torch.device("cpu"))
 
 
 @pytest.fixture
 def trained(tiny_dataset, tmp_path):
     out = tmp_path / "model"
-    result = runner.invoke(finetune.app, [
-        "--data-path", str(tiny_dataset), "--num-epochs", "2", "--batch-size", "4",
-        "--num-workers", "0", "--output", str(out),
-    ])
+    result = runner.invoke(
+        app,
+        [
+            "train",
+            "--data-path",
+            str(tiny_dataset),
+            "--num-epochs",
+            "2",
+            "--batch-size",
+            "4",
+            "--num-workers",
+            "0",
+            "--output",
+            str(out),
+        ],
+    )
     assert result.exit_code == 0, result.output
     return out, result
 
 
-@pytest.mark.parametrize("app,flags", [
-    (finetune.app, ["--data-path", "--num-epochs", "--lr", "--lora-r", "--patience", "--no-augment", "--output"]),
-    (predict.app, ["--model-dir", "--top-k", "--json"]),
-    (feature_extraction.app, ["--model-dir", "--data-path", "--output"]),
-])
-def test_help(app, flags):
-    result = runner.invoke(app, ["--help"])
+def test_no_args_shows_commands():
+    result = runner.invoke(app, [])
+    for command in ("train", "predict", "extract"):
+        assert command in result.output
+
+
+def test_version():
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert peftkit.__version__ in result.output
+
+
+@pytest.mark.parametrize(
+    "command,flags",
+    [
+        ("train", ["--data-path", "--num-epochs", "--lr", "--lora-r", "--patience", "--no-augment", "--output"]),
+        ("predict", ["--model-dir", "--top-k", "--json"]),
+        ("extract", ["--model-dir", "--data-path", "--output"]),
+    ],
+)
+def test_help(command, flags):
+    result = runner.invoke(app, [command, "--help"])
     assert result.exit_code == 0
     for flag in flags:
         assert flag in result.output
@@ -51,12 +80,15 @@ def test_train_saves_model_with_metadata(trained):
     assert meta["dataset"]["train"] + meta["dataset"]["val"] + meta["dataset"]["test"] == 16
     assert 1 <= meta["best_epoch"] <= 2
     assert meta["hyperparameters"]["lora_r"] == 8
+    assert meta["peftkit_version"] == peftkit.__version__
     assert (out / "adapter_model.safetensors").exists()
 
 
 def test_predict_json(trained, tiny_dataset):
     out, _ = trained
-    result = runner.invoke(predict.app, [str(tiny_dataset / "cat"), "--model-dir", str(out), "--json", "--top-k", "2"])
+    result = runner.invoke(
+        app, ["predict", str(tiny_dataset / "cat"), "--model-dir", str(out), "--json", "--top-k", "2"]
+    )
     assert result.exit_code == 0, result.output
     rows = json.loads(result.output)
     assert len(rows) == 8
@@ -65,24 +97,40 @@ def test_predict_json(trained, tiny_dataset):
 
 def test_predict_table(trained, tiny_dataset):
     out, _ = trained
-    result = runner.invoke(predict.app, [str(tiny_dataset / "dog" / "0.jpg"), "--model-dir", str(out)])
+    result = runner.invoke(app, ["predict", str(tiny_dataset / "dog" / "0.jpg"), "--model-dir", str(out)])
     assert result.exit_code == 0, result.output
     assert "0.jpg" in result.output
 
 
-def test_extract_features(trained, tiny_dataset, tmp_path):
+def test_predict_rejects_non_positive_top_k(trained, tiny_dataset):
     out, _ = trained
-    csv = tmp_path / "features.csv"
-    result = runner.invoke(feature_extraction.app, [
-        "--model-dir", str(out), "--data-path", str(tiny_dataset), "--output", str(csv),
-    ])
+    result = runner.invoke(app, ["predict", str(tiny_dataset), "--model-dir", str(out), "--top-k", "0"])
+    assert result.exit_code != 0
+
+
+def test_extract_scores(trained, tiny_dataset, tmp_path):
+    out, _ = trained
+    csv = tmp_path / "scores.csv"
+    result = runner.invoke(
+        app,
+        [
+            "extract",
+            "--model-dir",
+            str(out),
+            "--data-path",
+            str(tiny_dataset),
+            "--output",
+            str(csv),
+        ],
+    )
     assert result.exit_code == 0, result.output
     df = pd.read_csv(csv)
-    assert len(df) == 16 and list(df.columns) == ["0", "1", "label"]
+    assert len(df) == 16 and list(df.columns) == [*CLASSES, "label"]
+    assert set(df["label"]) == set(CLASSES)
 
 
 def test_train_rejects_single_class_dataset(tmp_path):
     write_images(tmp_path / "data" / "only", 10)
-    result = runner.invoke(finetune.app, ["--data-path", str(tmp_path / "data"), "--num-workers", "0"])
+    result = runner.invoke(app, ["train", "--data-path", str(tmp_path / "data"), "--num-workers", "0"])
     assert result.exit_code != 0
     assert isinstance(result.exception, ValueError)

@@ -1,3 +1,3 @@
-from peftkit.header import welcome_note
+from peftkit.cli import app
 
-welcome_note()
+app(prog_name="peftkit")

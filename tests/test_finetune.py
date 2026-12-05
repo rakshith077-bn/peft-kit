@@ -4,13 +4,14 @@ import pytest
 import torch
 
 import peftkit.finetune as finetune
-from peftkit.finetune import _trainable_state, evaluate_model, load_data, train_model
+from peftkit.data import load_data
+from peftkit.finetune import _trainable_state, evaluate_model, train_model
 from peftkit.model import prepare_model
 
 
 @pytest.fixture
 def data(tiny_dataset):
-    return load_data(str(tiny_dataset), batch_size=4)
+    return load_data(str(tiny_dataset), batch_size=4, num_workers=0)
 
 
 def test_train_without_validation_returns_history(data, device):

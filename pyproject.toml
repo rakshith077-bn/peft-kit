@@ -4,16 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "peftkit"
-version = "0.2.0"
+dynamic = ["version"]
 description = "LoRA fine-tuning of Vision Transformers for image classification"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+authors = [{ name = "Rakshith B N" }]
+requires-python = ">=3.10,<3.13"
+keywords = ["lora", "peft", "vision-transformer", "vit", "image-classification", "fine-tuning", "pytorch"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+# Ranges here; exact known-good versions are pinned in requirements.txt.
 dependencies = [
     "torch>=2.5,<2.6",
     "torchvision>=0.20,<0.21",
-    "transformers==4.46.3",
+    "transformers~=4.46.3",
     "peft>=0.13",
     "safetensors",
     "lion-pytorch",
@@ -24,16 +39,21 @@ dependencies = [
     "typer",
     "rich",
     "tqdm",
-    "pyfiglet",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "ruff", "pre-commit"]
+
+[project.urls]
+Homepage = "https://github.com/rakshith077-bn/peft-kit"
+Issues = "https://github.com/rakshith077-bn/peft-kit/issues"
+Changelog = "https://github.com/rakshith077-bn/peft-kit/blob/main/CHANGELOG.md"
 
 [project.scripts]
-peftkit-train = "peftkit.finetune:app"
-peftkit-predict = "peftkit.predict:app"
-peftkit-extract = "peftkit.feature_extraction:app"
+peftkit = "peftkit.cli:app"
+
+[tool.setuptools.dynamic]
+version = { attr = "peftkit.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -45,3 +65,13 @@ filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::FutureWarning",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["peftkit"]

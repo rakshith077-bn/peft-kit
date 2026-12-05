@@ -3,13 +3,13 @@ import os
 
 import pytest
 import torch
+from safetensors.torch import load_file
 
-from peftkit.model import load_finetuned, load_metadata, prepare_model
-from tests.conftest import CLASSES, NUM_LAYERS, make_tiny_vit
+from peftkit.model import get_device, load_finetuned, load_metadata, prepare_model
+from tests.helpers import CLASSES, NUM_LAYERS, make_tiny_vit
 
 
 def test_get_device_returns_available_device():
-    from peftkit.model import get_device
     assert get_device().type in {"cpu", "cuda", "mps"}
 
 
@@ -64,7 +64,6 @@ def test_save_writes_only_adapter_and_metadata(saved_model):
 
 
 def test_saved_adapter_excludes_frozen_base_weights(saved_model):
-    from safetensors.torch import load_file
     keys = load_file(str(saved_model[0] / "adapter_model.safetensors")).keys()
     assert keys
     assert all("lora_" in k or "classifier" in k for k in keys), keys
@@ -87,5 +86,5 @@ def test_load_finetuned_uses_default_loader(saved_model, device):
 
 
 def test_missing_metadata_gives_clear_error(tmp_path):
-    with pytest.raises(FileNotFoundError, match="peftkit-train"):
+    with pytest.raises(FileNotFoundError, match="peftkit train"):
         load_metadata(str(tmp_path))
