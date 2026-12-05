@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peftkit"
+version = "0.2.0"
+description = "LoRA fine-tuning of Vision Transformers for image classification"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.5,<2.6",
+    "torchvision>=0.20,<0.21",
+    "transformers==4.46.3",
+    "peft>=0.13",
+    "safetensors",
+    "lion-pytorch",
+    "scikit-learn",
+    "numpy",
+    "pandas",
+    "pillow",
+    "typer",
+    "rich",
+    "tqdm",
+    "pyfiglet",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+peftkit-train = "peftkit.finetune:app"
+peftkit-predict = "peftkit.predict:app"
+peftkit-extract = "peftkit.feature_extraction:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+]

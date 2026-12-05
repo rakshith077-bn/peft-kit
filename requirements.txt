@@ -1,0 +1,15 @@
+# Exact versions known to work together (Python 3.10). For a dev install use: pip install -e ".[dev]"
+lion-pytorch==0.2.5
+numpy==2.2.6
+pandas==2.3.3
+peft==0.21.3
+pillow==12.3.0
+pyfiglet==1.0.4
+rich==15.0.0
+safetensors==0.8.0
+scikit-learn==1.7.2
+torch==2.5.1
+torchvision==0.20.1
+tqdm==4.70.1
+transformers==4.46.3
+typer==0.29.1
