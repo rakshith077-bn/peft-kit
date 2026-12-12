@@ -1,4 +1,5 @@
 import json
+import re
 
 import pandas as pd
 import pytest
@@ -13,6 +14,13 @@ from peftkit.cli import app
 from tests.helpers import CLASSES, write_images
 
 runner = CliRunner()
+# Rich colours help text when it detects CI (e.g. GITHUB_ACTIONS), which splits flags like "--data-path" with
+# escape codes. Compare against the text with colours removed.
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def plain(text: str) -> str:
+    return ANSI_ESCAPE.sub("", text)
 
 
 @pytest.fixture(autouse=True)
@@ -47,7 +55,7 @@ def trained(tiny_dataset, tmp_path):
 def test_no_args_shows_commands():
     result = runner.invoke(app, [])
     for command in ("train", "predict", "extract"):
-        assert command in result.output
+        assert command in plain(result.output)
 
 
 def test_version():
@@ -68,7 +76,7 @@ def test_help(command, flags):
     result = runner.invoke(app, [command, "--help"])
     assert result.exit_code == 0
     for flag in flags:
-        assert flag in result.output
+        assert flag in plain(result.output)
 
 
 def test_train_saves_model_with_metadata(trained):

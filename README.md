@@ -125,9 +125,16 @@ ruff check . && ruff format --check .
 
 The tests use a tiny ViT and generated images, so they run in seconds and need no downloads or GPU.
 
+## Roadmap
+
+PeftKit is working towards a stable v1.0 with support for any Hugging Face image backbone, more PEFT methods, YAML
+configs, mixed precision, export and a PyPI release. See the [roadmap](docs/roadmap.md) and the
+[design decisions](docs/adr/README.md).
+
 ## Contributing
 
-Bug reports, fixes and improvements are welcome. See [CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Bug reports, fixes and improvements are welcome. See [CONTRIBUTING.md](docs/CONTRIBUTING.md). Please report security
+issues privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
