@@ -7,14 +7,14 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Changed
-- **Breaking:** requires Python 3.11–3.13 (was 3.10–3.12), torch ≥ 2.6, transformers 5.x (was 4.46) and
-  peft ≥ 0.22 ([ADR 0002](docs/adr/0002-supported-stack.md)). Dependencies are now version ranges; exact
-  development versions are locked in `uv.lock`, which replaces `requirements.txt`.
-- **Breaking:** models saved with PeftKit 0.3 can't be loaded with transformers 5.9 or later, because 5.9 renamed
-  ViT's attention layers. They need retraining. Loading such a model now gives an error that explains this.
-- LoRA target layers are detected from the model's layer names instead of being hard-coded, so training works with
-  both the old (`query`/`value`) and new (`q_proj`/`v_proj`) ViT layer names. This fixes training on
-  transformers 5.9 and later.
+- **Breaking:** requires Python 3.11–3.13 (was 3.10–3.12), torch ≥ 2.6, transformers ≥ 5.9 (was 4.46)
+  and peft ≥ 0.22 ([ADR 0002](docs/adr/0002-supported-stack.md),
+  [ADR 0009](docs/adr/0009-transformers-5-9-minimum.md)). Dependencies are now version ranges; exact development
+  versions are locked in `uv.lock`, which replaces `requirements.txt`.
+- **Breaking:** models saved with PeftKit 0.3 can't be loaded, because transformers 5.9 renamed ViT's attention
+  layers. They need retraining. Loading such a model now gives an error that explains this.
+- LoRA target layers are detected from the model's layer names instead of being hard-coded, which fixes training on
+  transformers 5.9 and later (ViT's `q_proj`/`v_proj`) and prepares for other architectures.
 
 ### Added
 - `peftkit train --lora-targets` to choose which layers LoRA adapts.

@@ -22,9 +22,7 @@ def test_lora_adapts_query_and_value_in_every_layer(device):
     model = prepare_model(device, num_labels=2)
     adapted = _adapted_layers(model)
     assert len(adapted) == 2 * NUM_LAYERS
-    suffixes = {name.rsplit(".", 1)[-1] for name in adapted}
-    assert suffixes == set(detect_target_modules(make_tiny_vit(2)))
-    assert not any(s.startswith("k") for s in suffixes)  # keys are not adapted
+    assert {name.rsplit(".", 1)[-1] for name in adapted} == {"q_proj", "v_proj"}  # not keys or MLP layers
 
 
 class _Block(torch.nn.Module):
@@ -62,11 +60,8 @@ def test_classifier_is_never_a_target():
 
 
 def test_target_modules_can_be_overridden(device):
-    # Adapt the key projection instead of query/value. Its name depends on the transformers version.
-    key = "k_proj" if detect_target_modules(make_tiny_vit(2)) == ["q_proj", "v_proj"] else "key"
-    model = prepare_model(device, num_labels=2, target_modules=[key])
-    suffixes = {name.rsplit(".", 1)[-1] for name in _adapted_layers(model)}
-    assert suffixes == {key}
+    model = prepare_model(device, num_labels=2, target_modules=["k_proj"])  # keys instead of query/value
+    assert {name.rsplit(".", 1)[-1] for name in _adapted_layers(model)} == {"k_proj"}
 
 
 def test_unknown_target_modules_raise(device):

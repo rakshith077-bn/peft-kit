@@ -1,6 +1,6 @@
 # 0002. Supported Python and library versions
 
-* Status: Accepted
+* Status: Accepted; transformers lower bound amended by [0009](0009-transformers-5-9-minimum.md)
 * Date: 2026-12-12
 
 ## Context
