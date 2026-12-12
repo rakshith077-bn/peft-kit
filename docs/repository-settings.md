@@ -13,11 +13,13 @@ that change CI job names (M1 changes the test matrix).
 * Name `main`, enforcement **Active**, target the **default branch**.
 * Turn on:
   * **Restrict deletions** and **Block force pushes**.
-  * **Require a pull request before merging**, with 1 approval (as a solo maintainer, reviewing your own PRs
-    means you may need to add yourself as a bypass actor), **Dismiss stale approvals**, and **Require
-    conversation resolution**.
-  * **Require status checks to pass**, with **Require branches to be up to date**. Add the CI jobs: currently
-    `lint`, `test (3.10)`, `test (3.11)` and `test (3.12)`. Update this list after M1.
+  * **Require a pull request before merging**. Set **Required approvals: 0** while there is one maintainer: GitHub
+    doesn't let you approve your own pull request, so 1 would block every merge. Raise it to 1 when a second
+    maintainer joins. Also turn on **Dismiss stale pull request approvals when new commits are pushed** and
+    **Require conversation resolution before merging**.
+  * **Require status checks to pass**, with **Require branches to be up to date before merging**. Add `lint` now.
+    Add the test jobs once M1 has merged, because M1 renames them (new Python versions and operating systems).
+    Requiring the old names would block M1's own pull request.
 
 ## 3. Security (Settings → Advanced Security / Code security)
 * Turn on **Private vulnerability reporting** (needed for [`SECURITY.md`](../SECURITY.md)).
