@@ -890,7 +890,7 @@ requires-dist = [
     { name = "torchvision", specifier = ">=0.21" },
     { name = "tqdm", specifier = ">=4.66" },
     { name = "transformers", specifier = ">=5.9,<6" },
-    { name = "typer", specifier = ">=0.15" },
+    { name = "typer", specifier = ">=0.15.4" },
 ]
 provides-extras = ["dev"]
 
