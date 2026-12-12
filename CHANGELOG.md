@@ -6,7 +6,23 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** requires Python 3.11–3.13 (was 3.10–3.12), torch ≥ 2.6, transformers 5.x (was 4.46) and
+  peft ≥ 0.22 ([ADR 0002](docs/adr/0002-supported-stack.md)). Dependencies are now version ranges; exact
+  development versions are locked in `uv.lock`, which replaces `requirements.txt`.
+- **Breaking:** models saved with PeftKit 0.3 can't be loaded with transformers 5.9 or later, because 5.9 renamed
+  ViT's attention layers. They need retraining. Loading such a model now gives an error that explains this.
+- LoRA target layers are detected from the model's layer names instead of being hard-coded, so training works with
+  both the old (`query`/`value`) and new (`q_proj`/`v_proj`) ViT layer names. This fixes training on
+  transformers 5.9 and later.
+
 ### Added
+- `peftkit train --lora-targets` to choose which layers LoRA adapts.
+- `peftkit.json` records the torch, transformers and peft versions a model was trained with, and
+  `hyperparameters.lora_target_modules`.
+- CI on Linux, macOS and Windows with Python 3.11–3.13, a job testing the lowest supported dependency versions,
+  an end-to-end job that fine-tunes the real pretrained model, and a nightly job against the newest dependency
+  releases that opens an issue when it fails.
 - Project roadmap for Phase A (v1.0), with research-spike findings, requirements and milestones
   (`docs/roadmap.md`).
 - Architecture Decision Records (`docs/adr/`) for the supported stack, backbones, scope, Accelerate, YAML configs,

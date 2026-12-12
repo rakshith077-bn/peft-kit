@@ -5,7 +5,7 @@ import pytest
 import torch
 from safetensors.torch import load_file
 
-from peftkit.model import get_device, load_finetuned, load_metadata, prepare_model
+from peftkit.model import ALL_LINEAR, detect_target_modules, get_device, load_finetuned, load_metadata, prepare_model
 from tests.helpers import CLASSES, NUM_LAYERS, make_tiny_vit
 
 
@@ -13,13 +13,67 @@ def test_get_device_returns_available_device():
     assert get_device().type in {"cpu", "cuda", "mps"}
 
 
+def _adapted_layers(model):
+    """Names of the modules that received LoRA weights."""
+    return {n.rsplit(".lora_A", 1)[0] for n, _ in model.named_parameters() if ".lora_A." in n}
+
+
 def test_lora_adapts_query_and_value_in_every_layer(device):
     model = prepare_model(device, num_labels=2)
-    names = [n for n, _ in model.named_parameters()]
-    for layer in range(NUM_LAYERS):
-        for proj in ("query", "value"):
-            assert any(f"layer.{layer}.attention.attention.{proj}.lora_A" in n for n in names), (layer, proj)
-    assert not any("key.lora_A" in n for n in names)
+    adapted = _adapted_layers(model)
+    assert len(adapted) == 2 * NUM_LAYERS
+    suffixes = {name.rsplit(".", 1)[-1] for name in adapted}
+    assert suffixes == set(detect_target_modules(make_tiny_vit(2)))
+    assert not any(s.startswith("k") for s in suffixes)  # keys are not adapted
+
+
+class _Block(torch.nn.Module):
+    def __init__(self, *names):
+        super().__init__()
+        for name in names:
+            setattr(self, name, torch.nn.Linear(4, 4))
+
+
+class _Model(torch.nn.Module):
+    def __init__(self, *names):
+        super().__init__()
+        self.encoder = torch.nn.ModuleList([_Block(*names), _Block(*names)])
+        self.classifier = torch.nn.Linear(4, 2)
+
+
+@pytest.mark.parametrize(
+    ("names", "expected"),
+    [
+        (("q_proj", "k_proj", "v_proj", "o_proj"), ["q_proj", "v_proj"]),  # transformers 5 ViT, DeiT, ...
+        (("query", "key", "value", "dense"), ["query", "value"]),  # older naming, e.g. Swin, DINOv2
+        (("qkv", "proj"), ["qkv"]),  # fused projections
+        (("pwconv1", "pwconv2"), ALL_LINEAR),  # no attention, e.g. ConvNeXt
+    ],
+)
+def test_detect_target_modules(names, expected):
+    assert detect_target_modules(_Model(*names)) == expected
+
+
+def test_classifier_is_never_a_target():
+    model = _Model("fc")
+    model.classifier = torch.nn.Linear(4, 2)
+    model.encoder[0].q_proj = torch.nn.Linear(4, 4)  # q without v: no query/value pair
+    assert detect_target_modules(model) == ALL_LINEAR
+
+
+def test_target_modules_can_be_overridden(device):
+    # Adapt the key projection instead of query/value. Its name depends on the transformers version.
+    key = "k_proj" if detect_target_modules(make_tiny_vit(2)) == ["q_proj", "v_proj"] else "key"
+    model = prepare_model(device, num_labels=2, target_modules=[key])
+    suffixes = {name.rsplit(".", 1)[-1] for name in _adapted_layers(model)}
+    assert suffixes == {key}
+
+
+def test_unknown_target_modules_raise(device):
+    with pytest.raises(ValueError):
+        prepare_model(device, num_labels=2, target_modules=["no_such_layer"])
+    with pytest.raises(ValueError, match="at least one"):
+        prepare_model(device, num_labels=2, target_modules=[])
 
 
 def test_only_lora_and_classifier_are_trainable(device):
@@ -88,3 +142,18 @@ def test_load_finetuned_uses_default_loader(saved_model, device):
 def test_missing_metadata_gives_clear_error(tmp_path):
     with pytest.raises(FileNotFoundError, match="peftkit train"):
         load_metadata(str(tmp_path))
+
+
+def test_metadata_records_library_versions(saved_model):
+    meta = json.loads((saved_model[0] / "peftkit.json").read_text())
+    assert set(meta["library_versions"]) == {"torch", "transformers", "peft"}
+
+
+def test_loading_with_mismatched_layer_names_explains_why(saved_model, device):
+    # Simulate a model saved with a transformers version whose layer names differ from the installed one.
+    out = saved_model[0]
+    config = json.loads((out / "adapter_config.json").read_text())
+    config["target_modules"] = ["layer_name_from_another_version"]
+    (out / "adapter_config.json").write_text(json.dumps(config))
+    with pytest.raises(ValueError, match="saved with transformers"):
+        load_finetuned(str(out), device, base_model_factory=make_tiny_vit)

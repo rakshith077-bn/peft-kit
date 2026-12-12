@@ -6,8 +6,9 @@ submit changes.
 ## Getting started
 
 1. Read the [README](../README.md) and get PeftKit running locally.
-2. Install the development tools: `pip install -e ".[dev]"`, then `pre-commit install`.
-3. Make sure the test suite passes: `pytest`.
+2. Install the development tools. With [uv](https://docs.astral.sh/uv/), `uv sync --extra dev` installs the exact
+   versions CI uses (from `uv.lock`). With pip, use `pip install -e ".[dev]"`. Then run `pre-commit install`.
+3. Make sure the test suite passes: `pytest` (`uv run pytest` with uv).
 4. Try `peftkit train` on a small labelled dataset. [TF Flowers](https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz)
    works out of the box. Training needs at least 2 class folders; see the README for the layout.
 
@@ -33,7 +34,9 @@ the datasets used and the results on each.
 
 1. Fork the repository and create a branch with a descriptive name (for example `fix-exif-rotation`).
 2. Make your changes, and add or update tests where it makes sense.
-3. Check that `pytest`, `ruff check .` and `ruff format --check .` all pass. CI runs the same checks.
+3. Check that `pytest`, `ruff check .` and `ruff format --check .` all pass. CI runs the same checks, plus the tests
+   on Linux, macOS and Windows. If you change dependencies in `pyproject.toml`, run `uv lock` and commit
+   `uv.lock`.
 4. Commit with clear, concise messages, then push the branch to your fork.
 5. Open a pull request with a clear title and a short description of what changed and why.
 

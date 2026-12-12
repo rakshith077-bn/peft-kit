@@ -142,3 +142,19 @@ def test_train_rejects_single_class_dataset(tmp_path):
     result = runner.invoke(app, ["train", "--data-path", str(tmp_path / "data"), "--num-workers", "0"])
     assert result.exit_code != 0
     assert isinstance(result.exception, ValueError)
+
+
+def test_train_lora_targets_option(tiny_dataset, tmp_path):
+    from peftkit.model import detect_target_modules
+    from tests.helpers import make_tiny_vit
+
+    key = "k_proj" if detect_target_modules(make_tiny_vit(2)) == ["q_proj", "v_proj"] else "key"
+    out = tmp_path / "model"
+    args = ["train", "--data-path", str(tiny_dataset), "--num-epochs", "1", "--batch-size", "4", "--num-workers", "0"]
+    result = runner.invoke(app, [*args, "--output", str(out), "--lora-targets", f" {key} ,"])
+    assert result.exit_code == 0, result.output
+    assert json.loads((out / "peftkit.json").read_text())["hyperparameters"]["lora_target_modules"] == [key]
+
+    result = runner.invoke(app, [*args, "--output", str(out), "--lora-targets", " , "])
+    assert result.exit_code != 0
+    assert "at least one layer" in plain(result.output)

@@ -189,6 +189,13 @@ def train(
     batch_size: Annotated[int, typer.Option(min=1, help="Batch size.")] = 16,
     lr: Annotated[float, typer.Option(help="Peak learning rate for the Lion optimizer.")] = 1e-4,
     lora_r: Annotated[int, typer.Option(min=1, help="LoRA rank (alpha is set to 2x rank).")] = 8,
+    lora_targets: Annotated[
+        str | None,
+        typer.Option(
+            help="Comma-separated names of the layers LoRA adapts, e.g. 'q_proj,v_proj'. "
+            "Default: detected from the model (attention query and value projections)."
+        ),
+    ] = None,
     patience: Annotated[
         int, typer.Option(min=1, help="Stop after this many epochs without validation improvement.")
     ] = 3,
@@ -206,6 +213,9 @@ def train(
     output: Annotated[Path, typer.Option(help="Folder to save the fine-tuned model in.")] = Path("peftkit_model"),
 ) -> None:
     """Fine-tune ViT with LoRA on a folder of labelled images."""
+    targets = [t.strip() for t in lora_targets.split(",") if t.strip()] if lora_targets is not None else None
+    if targets == []:
+        raise typer.BadParameter("give at least one layer name", param_hint="--lora-targets")
     set_seed(seed)
     device = get_device()
     console.print(f"Using device: {device}")
@@ -214,7 +224,11 @@ def train(
     console.print(f"Classes ({len(data.classes)}): {', '.join(data.classes)}")
     console.print(f"Images: {data.sizes['train']} train / {data.sizes['val']} val / {data.sizes['test']} test")
 
-    model = prepare_model(device, len(data.classes), r=lora_r, class_names=data.classes)
+    model = prepare_model(device, len(data.classes), r=lora_r, class_names=data.classes, target_modules=targets)
+    target_modules = model.peft_config["default"].target_modules  # a set of names, or "all-linear"
+    if not isinstance(target_modules, str):
+        target_modules = sorted(target_modules)
+    console.print(f"LoRA adapts: {target_modules if isinstance(target_modules, str) else ', '.join(target_modules)}")
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
@@ -236,6 +250,7 @@ def train(
             "batch_size": batch_size,
             "lr": lr,
             "lora_r": lora_r,
+            "lora_target_modules": target_modules,
             "patience": patience,
             "augment": augment,
             "seed": seed,
