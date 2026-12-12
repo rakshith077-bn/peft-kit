@@ -18,7 +18,7 @@ runner = CliRunner()
 def test_pretrained_model_gets_query_value_adapters():
     model = load_base_model(num_labels=2)
     targets = detect_target_modules(model)
-    assert targets in (["q_proj", "v_proj"], ["query", "value"])
+    assert targets == ["q_proj", "v_proj"]
     n_layers = model.config.num_hidden_layers
     names = [name for name, _ in model.named_modules()]
     for target in targets:
@@ -46,7 +46,7 @@ def test_train_predict_reload(tiny_dataset, tmp_path):
     assert result.exit_code == 0, result.output
     meta = json.loads((out / "peftkit.json").read_text())
     assert meta["base_model"] == BASE_MODEL_NAME
-    assert meta["hyperparameters"]["lora_target_modules"] in (["q_proj", "v_proj"], ["query", "value"])
+    assert meta["hyperparameters"]["lora_target_modules"] == ["q_proj", "v_proj"]
 
     images = sorted(str(p) for p in tiny_dataset.rglob("*.jpg"))[:4]
     first = Predictor(out, device=torch.device("cpu")).predict(images, top_k=2)

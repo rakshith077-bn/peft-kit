@@ -92,6 +92,7 @@ portable outputs. It's lighter than AutoTrain and more complete than a notebook.
 | ADR | Decision |
 | --- | --- |
 | [0002](adr/0002-supported-stack.md) | Python 3.11–3.13, torch ≥ 2.6, transformers 5.x, peft ≥ 0.22 |
+| [0009](adr/0009-transformers-5-9-minimum.md) | transformers ≥ 5.9, so all saved models share one set of layer names |
 | [0003](adr/0003-hugging-face-backbones.md) | Hugging Face `AutoModelForImageClassification` backbones only in v1.0 |
 | [0004](adr/0004-single-label-scope.md) | Single-label classification in v1.0; multi-label is a stretch goal |
 | [0005](adr/0005-accelerate.md) | 🤗 Accelerate for devices, mixed precision and multi-GPU |
@@ -114,7 +115,7 @@ and it ends in a tagged pre-release.
 * *Done when:* merged, and the repository settings are applied.
 
 ### M1: Modernise and unbreak → v0.4.0
-* Move to the supported stack (ADR 0002). Pins become ranges, and a `uv.lock` gives reproducible development.
+* Move to the supported stack (ADRs 0002 and 0009). Pins become ranges, and a `uv.lock` gives reproducible development.
 * Detect LoRA target modules from the architecture automatically, with an override.
 * CI matrix across Linux, macOS and Windows and every supported Python version, plus a nightly job against the
   latest dependency releases.
