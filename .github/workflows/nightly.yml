@@ -1,0 +1,56 @@
+name: Nightly (latest dependencies)
+
+# Tests against the newest release of every dependency, ignoring uv.lock, so upstream breaking changes (like
+# transformers 5.9 renaming ViT's attention layers) are found before users hit them. A failure opens or updates
+# an issue labelled "dependencies".
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # daily, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest:
+    name: latest (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - run: uv venv
+      - run: uv pip install --upgrade -e ".[dev]"
+      - run: uv pip list
+      - run: uv run --no-sync pytest
+      - if: matrix.os == 'ubuntu-latest'
+        run: uv run --no-sync pytest -m e2e
+
+  report:
+    needs: latest
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Nightly test against latest dependencies failed"
+          existing=$(gh issue list --state open --label dependencies --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --title "$title" --label dependencies \
+              --body "The nightly run against the newest dependency releases failed: $RUN_URL
+
+          A dependency probably released a breaking change. Check the failing job's \`uv pip list\` step for the versions used."
+          fi

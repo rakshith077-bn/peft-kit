@@ -17,10 +17,11 @@ file formats, scope, or release process. Routine fixes and refactors don't need 
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
-| [0002](0002-supported-stack.md) | Supported Python and library versions | Accepted |
+| [0002](0002-supported-stack.md) | Supported Python and library versions | Accepted (amended by 0009) |
 | [0003](0003-hugging-face-backbones.md) | Hugging Face image classifiers as backbones | Accepted |
 | [0004](0004-single-label-scope.md) | Single-label classification for v1.0 | Accepted |
 | [0005](0005-accelerate.md) | Accelerate for devices, mixed precision and multi-GPU | Accepted |
 | [0006](0006-yaml-config.md) | YAML run configs validated with pydantic | Accepted |
 | [0007](0007-pypi-name.md) | Publish on PyPI as `peftkit` | Accepted |
 | [0008](0008-delivery-workflow.md) | Milestone delivery and versioning workflow | Accepted |
+| [0009](0009-transformers-5-9-minimum.md) | Require transformers 5.9 or later | Accepted |

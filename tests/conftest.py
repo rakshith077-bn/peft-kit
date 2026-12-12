@@ -7,8 +7,11 @@ from tests.helpers import CLASSES, IMAGES_PER_CLASS, make_tiny_vit, write_images
 
 
 @pytest.fixture(autouse=True)
-def no_downloads(monkeypatch):
-    """Replace the pretrained ViT with the tiny one everywhere, so no test hits the network."""
+def no_downloads(monkeypatch, request):
+    """Replace the pretrained ViT with the tiny one everywhere, so no test hits the network.
+    End-to-end tests (marked ``e2e``) use the real pretrained model instead."""
+    if request.node.get_closest_marker("e2e"):
+        return
     monkeypatch.setattr(model_module, "load_base_model", lambda num_labels, *a, **k: make_tiny_vit(num_labels))
 
 
