@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Install PeftKit with its pinned dependencies into the active Python environment.
+# Install PeftKit from this checkout into the active Python environment, with development tools.
+# Contributors using uv can instead run `uv sync --extra dev`, which installs the exact versions in uv.lock.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -12,8 +13,6 @@ fi
 
 echo "Installing PeftKit and its dependencies..."
 python -m pip install --upgrade pip
-# Pinned versions first, then the package itself (editable, with development tools).
-python -m pip install -r requirements.txt
 python -m pip install -e ".[dev]"
 
 echo
