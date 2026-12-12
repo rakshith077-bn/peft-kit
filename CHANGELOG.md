@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Project roadmap for Phase A (v1.0), with research-spike findings, requirements and milestones
+  (`docs/roadmap.md`).
+- Architecture Decision Records (`docs/adr/`) for the supported stack, backbones, scope, Accelerate, YAML configs,
+  the PyPI name and the delivery workflow.
+- `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CODEOWNERS`, label definitions, a release checklist and recommended
+  repository settings.
+
 ## [0.3.0]
 
 ### Changed

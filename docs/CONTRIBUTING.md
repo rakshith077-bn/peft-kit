@@ -17,6 +17,18 @@ issue describing it.
 If you have compared PeftKit across several datasets, you are welcome to add a `docs/datasets.md` that describes
 the datasets used and the results on each.
 
+## How the project is run
+
+* **Direction:** the [roadmap](roadmap.md) lists the current phase, its milestones and their deliverables. Work that
+  fits a milestone is the most likely to be merged quickly.
+* **Decisions:** changes that are hard to reverse or that affect users (supported versions, dependencies, public
+  API, file formats, scope) need an [Architecture Decision Record](adr/README.md) in the same pull request.
+* **Versioning:** [Semantic Versioning](https://semver.org/). Add a line describing each user-visible change to
+  `CHANGELOG.md` under **Unreleased**.
+* **Releases:** follow the [release checklist](release-checklist.md).
+* **Security:** report vulnerabilities privately as described in [SECURITY.md](../SECURITY.md), not in public
+  issues.
+
 ## Submitting changes
 
 1. Fork the repository and create a branch with a descriptive name (for example `fix-exif-rotation`).
@@ -39,5 +51,5 @@ structure. Discussing larger changes before writing code saves everyone time.
 
 ## Code of conduct
 
-This project aims to be welcoming to every contributor. Please be respectful and collaborative in all
-interactions.
+This project follows the [Contributor Covenant](../CODE_OF_CONDUCT.md). Please be respectful and collaborative in
+all interactions.

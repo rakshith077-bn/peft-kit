@@ -1,0 +1,27 @@
+# Issue and pull request labels. Apply them with the commands in docs/repository-settings.md.
+# Fields: name, color (hex without #), description.
+
+# Type
+- {name: bug, color: d73a4a, description: "Something isn't working"}
+- {name: enhancement, color: a2eeef, description: New feature or improvement}
+- {name: documentation, color: 0075ca, description: Documentation only}
+- {name: question, color: d876e3, description: Usage question}
+- {name: security, color: b60205, description: Security-related}
+- {name: dependencies, color: 0366d6, description: Dependency updates}
+- {name: breaking-change, color: e11d21, description: Changes behaviour or the public API incompatibly}
+
+# Area
+- {name: "area: data", color: c5def5, description: Datasets, loading and splitting}
+- {name: "area: model", color: c5def5, description: Backbones, PEFT methods, saving and loading}
+- {name: "area: training", color: c5def5, description: Training loop, configs and logging}
+- {name: "area: evaluation", color: c5def5, description: Metrics and reports}
+- {name: "area: export", color: c5def5, description: Merge, ONNX and Hub export}
+- {name: "area: cli", color: c5def5, description: Command-line interface}
+- {name: "area: ci", color: c5def5, description: CI, packaging and releases}
+
+# Workflow
+- {name: needs-triage, color: fbca04, description: Not yet reviewed by a maintainer}
+- {name: good first issue, color: 7057ff, description: Good for newcomers}
+- {name: help wanted, color: 008672, description: Extra attention is needed}
+- {name: wontfix, color: ffffff, description: Will not be worked on}
+- {name: duplicate, color: cfd3d7, description: Already reported}
