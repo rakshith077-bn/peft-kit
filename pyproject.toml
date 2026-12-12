@@ -37,7 +37,7 @@ dependencies = [
     "numpy>=1.26",
     "pandas>=2.2",
     "pillow>=10.4",
-    "typer>=0.15",
+    "typer>=0.15.4",
     "rich>=13.7",
     "tqdm>=4.66",
 ]
